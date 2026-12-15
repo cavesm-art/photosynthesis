@@ -1,0 +1,573 @@
+<title>Photosynthesis explorer</title>
+<meta name="claude:search" content="An interactive biology exploration on photosynthesis for high school students. Students tap through a leaf scene, a chloroplast, the chemical equation and an animated two-stage diagram while filling in paper notes, then run a plant growth lab with sliders for light, carbon dioxide, water and temperature. It ends with a reflection form that downloads as a PDF report. Green and sunny-yellow science workbook style, like a lab station or digital doodle notes.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=Atkinson+Hyperlegible+Next:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: learning tool for 9th graders, bright but orderly
+   IDEA a set of lab stations matched to the paper doodle notes, each with a "write this down" tab like the slide deck's yellow headers
+   PICTURE a big tappable plant scene up top; then chloroplast, equation tiles, a step-through chloroplast machine, a growing plant with live readouts
+   COLOUR white ground, chlorophyll green fields, sun yellow accent, molecule colours (water blue, CO2 orange, O2 cyan, glucose pink)
+   TYPE Big Shoulders Display + Atkinson Hyperlegible Next
+   LAYOUT sticky station bar; each station: heading, picture beside its explanation on laptop; stacked picture-first on phone */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0a1710);--ink:light-dark(#0d1f14,#e7f2e9);--muted:light-dark(#46594c,#a5bcaa);
+--leaf:light-dark(#0b7d38,#3ccf72);--deep:light-dark(#064d24,#08301a);--panel:light-dark(#f1f7f0,#11261a);--line:light-dark(#d3e1d5,#24412f);
+--sun:#ffc21a;--sunink:#3a2a00;--water:light-dark(#1f5fd1,#6c9cff);--co2:light-dark(#d4550a,#ff8a3d);--o2:light-dark(#0b8fae,#4fd0ee);--glu:light-dark(#d23a63,#ff7a9a);--atp:light-dark(#6b34c9,#b28cff);
+--sky1:light-dark(#bfe6ff,#173450);--sky2:light-dark(#fff3c4,#2c3a2a);--soil:light-dark(#8a5a35,#5a3a22)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Atkinson Hyperlegible Next","Atkinson Hyperlegible",Verdana,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Big Shoulders Display",Impact,sans-serif;line-height:1.02;letter-spacing:-.01em;margin:0}
+h1{font-size:clamp(44px,6.4vw,76px);font-weight:800}
+h2{font-size:clamp(34px,4.4vw,50px);font-weight:800}
+h3{font-size:26px;font-weight:700}
+p{margin:0 0 .7em}
+button,input,select,textarea{font:inherit;color:inherit}
+.band{padding-block:clamp(28px,4.5vw,64px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.hero{background:var(--deep);color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 32px);padding-bottom:0}
+.hero .top{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px 48px;align-items:end;margin-bottom:24px}
+.hero h1 span{color:var(--sun)}
+.hero p{color:#d9efe0;max-width:62ch}
+.need{display:flex;flex-wrap:wrap;gap:8px}
+.need b{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);padding:6px 12px;border-radius:99px;font-weight:600;font-size:15px}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+body::before{content:"";position:fixed;inset:0 0 auto 0;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:21}
+nav .row{display:flex;gap:6px;overflow-x:auto;padding:10px max(5vw,16px);scrollbar-width:none;max-width:1340px;margin:0 auto}
+nav a{flex:none;display:flex;align-items:center;gap:7px;padding:8px 14px;border-radius:99px;text-decoration:none;color:var(--ink);font-weight:600;font-size:15px;border:1.5px solid var(--line);white-space:nowrap}
+nav a:hover{border-color:var(--leaf)}
+nav a i{width:18px;height:18px;border-radius:50%;border:2px solid var(--line);display:inline-grid;place-items:center;font-style:normal;font-size:11px}
+nav a.done i{background:var(--leaf);border-color:var(--leaf);color:#fff}
+nav a.done i::after{content:"✓"}
+.sec{border-bottom:1px solid var(--line)}
+.sec:nth-of-type(even){background:var(--panel)}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:12px 24px;margin-bottom:22px}
+.head p{color:var(--muted);max-width:60ch;margin:6px 0 0}
+.tag{font-weight:700;color:var(--leaf);font-size:16px;margin-bottom:6px}
+.split{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:28px;align-items:start}
+.card{background:var(--bg);border:1.5px solid var(--line);border-radius:14px;padding:20px}
+.sec:nth-of-type(odd) .card{background:var(--panel)}
+.notes{display:flex;gap:12px;align-items:flex-start;background:var(--sun);color:var(--sunink);border-radius:12px;padding:14px 16px;margin-top:16px}
+.notes svg{flex:none;width:28px;height:28px}
+.notes>div>b{display:block;font-size:15px}
+.notes p{margin:2px 0 0;font-size:16px;line-height:1.45}
+.scene{position:relative;aspect-ratio:1000/560;border-radius:16px 16px 0 0;overflow:hidden;background:linear-gradient(var(--sky1),var(--sky2))}
+.scene svg,.chl svg{position:absolute;inset:0;width:100%;height:100%}
+.hot{position:absolute;transform:translate(-50%,-50%);display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:6px 14px 6px 8px;border-radius:99px;border:2px solid #fff;background:#fff;color:#0d1f14;font-weight:700;font-size:15px;cursor:pointer;box-shadow:0 2px 0 rgba(0,0,0,.18);white-space:nowrap}
+.hot::before{content:"";width:16px;height:16px;border-radius:50%;background:var(--c);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 30%,transparent)}
+.hot.seen{background:color-mix(in srgb,var(--c) 18%,#fff)}
+.hot[aria-pressed=true]{background:var(--c);color:#fff;border-color:#fff}
+.hot[aria-pressed=true]::before{background:#fff}
+.hot:focus-visible,.btn:focus-visible,.tile:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.heroinfo{background:var(--bg);color:var(--ink);border-radius:0 0 16px 16px;padding:20px;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:20px}
+.heroinfo p{color:var(--ink)}
+.heroinfo .def{color:var(--muted)}
+.info h3{margin-bottom:6px}
+.info .k{display:inline-block;width:14px;height:14px;border-radius:50%;background:var(--c,var(--leaf));margin-right:8px}
+.def{font-size:15px;color:var(--muted);border-left:4px solid var(--sun);padding-left:12px}
+.def b{color:var(--ink)}
+.chl{position:relative;aspect-ratio:800/430}
+.part{transition:fill .25s,stroke .25s,opacity .25s}
+.chl[data-on=thylakoid] .thy1,.chl[data-on=granum] .g1 rect,.chl[data-on=stroma] .stroma{fill:var(--sun)}
+.chl[data-on=membrane] .mem{stroke:var(--sun);stroke-width:14}
+.eq{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.tile{flex:1 1 0;min-height:118px;border-radius:14px;border:2px solid var(--c);background:var(--bg);cursor:pointer;display:grid;place-items:center;text-align:center;padding:8px;position:relative}
+.tile .f{font-family:"Big Shoulders Display",sans-serif;font-weight:800;font-size:clamp(24px,3.2vw,40px);color:var(--c);line-height:1}
+.tile .w{display:none;font-weight:700;font-size:15px;line-height:1.2}
+.tile .w small{display:block;font-weight:400;color:var(--muted);margin-top:4px;font-size:13px}
+.tile.flip{background:var(--c);color:#fff}
+.tile.flip .f{display:none}.tile.flip .w{display:block}.tile.flip .w small{color:#fff;opacity:.9}
+.op{font-size:30px;font-weight:700;color:var(--muted)}
+.brk{display:grid;grid-template-columns:minmax(0,3.1fr) minmax(0,2fr);gap:14px;margin-top:10px;font-size:15px;text-align:center}
+.brk div{border-top:3px solid var(--ink);padding-top:6px}
+.brk b{display:block;font-size:17px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left}
+th{font-size:14px;color:var(--muted);font-weight:600}
+.scroll{overflow-x:auto}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 18px;border-radius:10px;border:2px solid var(--leaf);background:var(--leaf);color:#fff;font-weight:700;cursor:pointer;text-decoration:none}
+.btn.ghost{background:transparent;color:var(--leaf)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn:hover:not(:disabled){filter:brightness(1.08)}
+.mach{position:relative;aspect-ratio:900/580}
+.mach svg{width:100%;height:100%;display:block}
+.mach .el{transition:opacity .3s}
+.mach.dim .el{opacity:.28}
+.mach .el.on{opacity:1}
+.mach .flow{stroke-dasharray:14 10}
+.mach .el.on .flow{animation:dash 1s linear infinite}
+.mach.off .ldrc,.mach.off .sunq{opacity:.15}
+@keyframes dash{to{stroke-dashoffset:-24}}
+.steps{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0}
+.steps button{width:40px;height:40px;border-radius:50%;border:2px solid var(--line);background:var(--bg);font-weight:700;cursor:pointer}
+.steps button.cur{background:var(--leaf);border-color:var(--leaf);color:#fff}
+.steps button.seen:not(.cur){border-color:var(--leaf)}
+.stages{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:22px}
+.stage{border-radius:14px;padding:18px;border:2px solid var(--line);background:var(--bg)}
+.stage.cur{border-color:var(--leaf);box-shadow:inset 0 0 0 1px var(--leaf)}
+.stage dl{margin:10px 0 0;display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 12px;font-size:16px}
+.stage dt{font-weight:700}
+.stage dd{margin:0}
+.aka{font-size:15px;color:var(--muted)}
+.switch{display:flex;align-items:center;gap:10px;font-weight:600;cursor:pointer}
+.switch input{width:22px;height:22px;accent-color:var(--leaf)}
+.alert{border-left:4px solid var(--co2);padding:8px 12px;background:color-mix(in srgb,var(--co2) 10%,transparent);border-radius:0 8px 8px 0;font-size:16px;margin-top:12px}
+.lab{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr) minmax(0,1fr);gap:22px;align-items:start}
+.ctrl label{display:flex;justify-content:space-between;gap:10px;font-weight:700;margin-top:14px}
+.ctrl label output{font-weight:400;color:var(--muted);white-space:nowrap}
+.ctrl small{display:block;color:var(--muted);font-size:14px}
+input[type=range]{width:100%;height:44px;accent-color:var(--leaf);margin:0}
+select{width:100%;min-height:44px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);padding:8px 10px;font-size:16px}
+.presets{display:flex;flex-wrap:wrap;gap:6px}
+.presets button{border:1.5px solid var(--line);background:var(--bg);border-radius:99px;padding:6px 12px;font-size:14px;font-weight:600;cursor:pointer;min-height:36px}
+.presets button:hover{border-color:var(--leaf)}
+.pot{position:relative;aspect-ratio:400/440;border-radius:14px;overflow:hidden;background:linear-gradient(var(--sky1),var(--sky2))}
+.pot svg{position:absolute;inset:0;width:100%;height:100%}
+.bub{animation:rise var(--d,2s) linear infinite;animation-delay:var(--dl,0s)}
+@keyframes rise{from{transform:translateY(0);opacity:.9}to{transform:translateY(-120px);opacity:0}}
+.day{position:absolute;left:12px;top:10px;background:rgba(255,255,255,.85);color:#0d1f14;border-radius:8px;padding:4px 10px;font-weight:700;font-size:15px}
+.big{font-family:"Big Shoulders Display",sans-serif;font-weight:800;font-size:64px;line-height:.95;color:var(--leaf)}
+.read{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.read div{border-bottom:1px solid var(--line);padding-bottom:8px}
+.read small{color:var(--muted);font-size:14px;display:block}
+.read strong{font-size:22px}
+.fac{margin-top:14px}
+.fr{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3em;gap:8px;align-items:center;font-size:15px;margin:6px 0}
+.fr .bar{height:12px;border-radius:6px;background:var(--line);overflow:hidden}
+.fr .bar span{display:block;height:100%;background:var(--leaf);transition:width .3s}
+.fr.lim .bar span{background:var(--co2)}
+.fr.lim b{color:var(--co2)}
+.fr em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
+.fig{position:relative;height:240px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig text{font-size:13px;fill:var(--muted)}
+.vid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
+.thumb{display:block;position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:linear-gradient(120deg,#3a8f2a,#8ccf4a);text-decoration:none;color:#0d1f14}
+.thumb svg{position:absolute;inset:0;width:100%;height:100%}
+.chap{list-style:none;padding:0;margin:0}
+.chap li{border-bottom:1px solid var(--line)}
+.chap a{display:grid;grid-template-columns:3.6em minmax(0,1fr);gap:10px;padding:9px 0;color:var(--ink);text-decoration:none}
+.chap a:hover{color:var(--leaf)}
+.chap span{font-variant-numeric:tabular-nums;color:var(--leaf);font-weight:700}
+.check{display:flex;gap:12px;align-items:flex-start;padding:14px;border:2px solid var(--line);border-radius:12px;cursor:pointer;margin-top:10px;background:var(--bg)}
+.check input{width:24px;height:24px;flex:none;accent-color:var(--leaf);margin-top:2px}
+.check:has(input:checked){border-color:var(--leaf)}
+.form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px 24px}
+.form .full{grid-column:1/-1}
+.form label.l{display:block;font-weight:700;margin-bottom:6px}
+.form label.l small{display:block;font-weight:400;color:var(--muted);font-size:15px}
+.form input[type=text],textarea{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg);font-size:16px}
+textarea{min-height:110px;resize:vertical;line-height:1.5}
+input[type=text]:focus,textarea:focus,select:focus{outline:2px solid var(--leaf);border-color:var(--leaf)}
+.rate{display:flex;flex-wrap:wrap;gap:8px}
+.rate label{display:flex;align-items:center;gap:6px;border:1.5px solid var(--line);border-radius:10px;padding:8px 12px;cursor:pointer;background:var(--bg);font-size:15px}
+.rate label:has(input:checked){border-color:var(--leaf);background:color-mix(in srgb,var(--leaf) 12%,var(--bg))}
+.cnt{font-size:13px;color:var(--muted);text-align:right}
+.status{margin-top:12px;font-weight:600}
+.status.err{color:var(--co2)}
+.status.ok{color:var(--leaf)}
+.miss{border-color:var(--co2)!important}
+footer{padding:24px max(5vw,16px);color:var(--muted);font-size:14px;text-align:center}
+@media(max-width:900px){.lab{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.lab .ctrl{grid-column:1/-1;order:3}.hero .top{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.split,.vid,.heroinfo,.form,.stages{grid-template-columns:minmax(0,1fr)}.hot{font-size:13px;min-height:34px;padding:4px 10px 4px 6px}.hot::before{width:12px;height:12px}}
+@media(max-width:560px){.lab{grid-template-columns:minmax(0,1fr)}.big{font-size:52px}.eq{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}.eq .op:nth-of-type(3){grid-column:1/-1;text-align:center}.brk{display:none}.scene{border-radius:12px 12px 0 0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<section class="band hero" id="big">
+ <div class="wrap">
+  <div class="top">
+   <div>
+    <h1>How a plant turns <span>light</span> into sugar</h1>
+   </div>
+   <div>
+    <p>Work through seven stops. Each one shows you what to write in your doodle notes. At the end, run the grow lab and download your reflection to turn in.</p>
+    <div class="need"><b>Doodle notes handout</b><b>Pencil</b><b>Headphones for the video</b></div>
+   </div>
+  </div>
+  <div class="scene" id="scene">
+   <svg viewBox="0 0 1000 560" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs><linearGradient id="soilg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9a6a3f"/><stop offset="1" stop-color="#5e3a1d"/></linearGradient></defs>
+    <g id="rays"></g>
+    <circle cx="130" cy="105" r="62" fill="#ffc21a"/><circle cx="118" cy="92" r="40" fill="#ffd95a"/>
+    <path d="M190 150 L330 225 L310 240 L470 300 L290 262 L305 248 Z" fill="#ffc21a" stroke="#c48a00" stroke-width="3"/>
+    <path d="M0 425 C200 405 400 440 620 420 C800 405 900 430 1000 418 L1000 560 L0 560 Z" fill="url(#soilg)"/>
+    <g stroke="#e9d3b0" stroke-width="3" fill="none" opacity=".7"><path d="M555 430 C545 470 520 500 490 530"/><path d="M555 430 C565 480 600 500 640 535"/><path d="M555 440 C555 490 560 520 552 552"/><path d="M530 480 L500 470"/><path d="M590 495 L620 480"/></g>
+    <path d="M555 432 C560 360 540 300 560 230 C570 190 565 160 575 120" stroke="#2f7d1f" stroke-width="12" fill="none" stroke-linecap="round"/>
+    <g fill="#2fa53a" stroke="#1b6b1f" stroke-width="3">
+     <path d="M556 330 C500 290 440 300 410 330 C450 360 510 360 556 330Z"/>
+     <path d="M560 270 C610 220 680 220 720 245 C680 285 610 295 560 270Z"/>
+     <path d="M556 205 C520 160 470 150 440 165 C460 205 510 220 556 205Z"/>
+     <path d="M572 150 C600 110 650 100 680 112 C660 150 615 165 572 150Z"/>
+     <path d="M560 380 C600 350 660 355 690 375 C655 405 600 405 560 380Z"/>
+    </g>
+    <g stroke="#1b6b1f" stroke-width="2" fill="none" opacity=".6"><path d="M550 330 L420 330"/><path d="M565 270 L712 246"/><path d="M552 203 L448 166"/></g>
+    <path d="M150 330 L410 322" stroke="#d4550a" stroke-width="16" stroke-linecap="round"/><path d="M400 302 L440 322 L400 342 Z" fill="#d4550a"/>
+    <g transform="translate(110 330)"><circle cx="-30" r="20" fill="#7fd0ff" stroke="#0d1f14" stroke-width="3"/><circle cx="30" r="20" fill="#7fd0ff" stroke="#0d1f14" stroke-width="3"/><circle r="24" fill="#e0353b" stroke="#0d1f14" stroke-width="3"/><text y="8" text-anchor="middle" font-size="22" font-weight="700" fill="#fff">C</text></g>
+    <path d="M700 215 C760 180 800 160 860 120" stroke="#0b8fae" stroke-width="16" fill="none" stroke-linecap="round"/><path d="M845 98 L885 105 L868 142 Z" fill="#0b8fae"/>
+    <g transform="translate(925 90)"><circle cx="-20" r="20" fill="#7fd0ff" stroke="#0d1f14" stroke-width="3"/><circle cx="20" r="20" fill="#7fd0ff" stroke="#0d1f14" stroke-width="3"/></g>
+    <path d="M860 520 C780 510 700 480 610 470" stroke="#1f5fd1" stroke-width="16" fill="none" stroke-linecap="round"/><path d="M620 450 L585 468 L618 490 Z" fill="#1f5fd1"/>
+    <g fill="#7fc4ff"><circle cx="880" cy="470" r="5"/><circle cx="900" cy="490" r="4"/><circle cx="870" cy="495" r="4"/></g>
+    <polygon points="760,290 790,272 820,290 820,325 790,343 760,325" fill="#ff8fa8" stroke="#a32148" stroke-width="3"/>
+    <path d="M700 300 L752 305" stroke="#a32148" stroke-width="3" stroke-dasharray="6 5"/>
+   </svg>
+   <button class="hot" style="--c:#ffc21a;left:30%;top:33%" data-h="light">Light energy</button>
+   <button class="hot" style="--c:#d4550a;left:22%;top:66%" data-h="co2">Carbon dioxide</button>
+   <button class="hot" style="--c:#1f5fd1;left:76%;top:88%" data-h="water">Water</button>
+   <button class="hot" style="--c:#0b8fae;left:84%;top:33%" data-h="o2">Oxygen</button>
+   <button class="hot" style="--c:#d23a63;left:79%;top:65%" data-h="glu">Glucose</button>
+   <button class="hot" style="--c:#2fa53a;left:47%;top:47%" data-h="leaf">Inside the leaf</button>
+  </div>
+  <div class="heroinfo">
+   <div class="info" id="info" aria-live="polite"></div>
+   <div>
+    <p class="def"><b>Photo</b> = light, <b>synthesis</b> = to make. Photosynthesis is how organisms use energy from sunlight to make the sugar <b>glucose</b>. It converts <b>light (radiant) energy</b> into <b>chemical energy</b>.</p>
+    <div class="notes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20l1-5L16 4l4 4L9 19z"/><path d="M14 6l4 4"/></svg><div><b>On your handout · page 1</b><p>Top lines: where energy comes from, and what it is converted from and to. Then the <b>Photosynthesis</b> box: organisms that do it, and where it occurs.</p></div></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<nav aria-label="Stations"><div class="row" id="navrow"></div></nav>
+
+<section class="band sec" id="chloro">
+ <div class="wrap">
+  <div class="head"><div><div class="tag">Inside the chloroplast</div><h2>Photosynthesis happens in stacks of green coins</h2><p>Leaf cells are packed with chloroplasts. Tap each part to see what it is and which reaction happens there.</p></div></div>
+  <div class="split">
+   <div class="card" style="padding:12px">
+    <div class="chl" id="chl">
+     <svg viewBox="0 0 800 430" aria-hidden="true">
+      <ellipse class="part mem" cx="400" cy="215" rx="385" ry="200" fill="#fff6cc" stroke="#0d1f14" stroke-width="5"/>
+      <ellipse class="part stroma" cx="400" cy="215" rx="355" ry="172" fill="#ffd54f" stroke="#0d1f14" stroke-width="4"/>
+      <g stroke="#1b6b1f" stroke-width="6" opacity=".7"><path d="M265 200 L335 215"/><path d="M465 230 L535 210"/><path d="M265 250 L335 265"/></g>
+      <g id="grana"></g>
+     </svg>
+     <button class="hot" style="--c:#2fa53a;left:50%;top:8%" data-c="thylakoid">Thylakoid</button>
+     <button class="hot" style="--c:#2fa53a;left:12%;top:80%" data-c="granum">Granum</button>
+     <button class="hot" style="--c:#e0a800;left:84%;top:66%" data-c="stroma">Stroma</button>
+     <button class="hot" style="--c:#7a6a2a;left:86%;top:12%" data-c="membrane">Membranes</button>
+    </div>
+   </div>
+   <div>
+    <div class="card info" id="cinfo" aria-live="polite"></div>
+    <div class="notes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20l1-5L16 4l4 4L9 19z"/><path d="M14 6l4 4"/></svg><div><b>On your handout · page 1</b><p>Fill in the <b>Thylakoids</b>, <b>Grana</b> and <b>Stroma</b> boxes around the chloroplast. Include which reaction happens in each place.</p></div></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band sec" id="equation">
+ <div class="wrap">
+  <div class="head"><div><div class="tag">The equation</div><h2>Six CO₂ plus six water make one glucose</h2><p>Tap every tile to flip it from formula to words. Then count the atoms on each side.</p></div></div>
+  <div class="eq" id="eq"></div>
+  <div class="brk"><div><b>Reactants</b>what is needed</div><div><b>Products</b>what is made</div></div>
+  <div class="split" style="margin-top:24px">
+   <div>
+    <h3>Count the atoms</h3><div class="scroll" id="atoms" style="margin-top:8px">
+     <table><thead><tr><th>Atom</th><th>Reactant side</th><th>Product side</th></tr></thead>
+     <tbody><tr><td><b>C</b> carbon</td><td>6 (in 6CO₂)</td><td>6 (in C₆H₁₂O₆)</td></tr>
+     <tr><td><b>H</b> hydrogen</td><td>12 (in 6H₂O)</td><td>12 (in C₆H₁₂O₆)</td></tr>
+     <tr><td><b>O</b> oxygen</td><td>12 + 6 = 18</td><td>6 + 12 = 18</td></tr></tbody></table>
+     <p style="margin-top:10px;font-size:16px;color:var(--muted)">Balanced: matter is rearranged, never created or destroyed. Sunlight is energy, not matter, so it has no atoms to count.</p>
+    </div>
+   </div>
+   <div>
+    <div class="card">
+     <h3>Compare: cellular respiration</h3>
+     <p style="margin-top:8px">Plants and animals both break glucose down to make <b>ATP</b>, the cell's energy currency:</p>
+     <p style="font-weight:700">C₆H₁₂O₆ + 6O₂ → 6CO₂ + 6H₂O + energy (ATP)</p>
+     <p style="margin:0;font-size:16px;color:var(--muted)">The products of photosynthesis are the reactants of respiration, and the other way around. That doesn't mean one is just the other running backward. The steps are very different.</p>
+    </div>
+    <div class="notes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20l1-5L16 4l4 4L9 19z"/><path d="M14 6l4 4"/></svg><div><b>On your handout · page 1, and worksheet 1–2</b><p>Write the word for each formula in the boxes under the equation. Bracket the reactants and products. Worksheet questions 1 and 2 ask for both versions.</p></div></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band sec" id="stages">
+ <div class="wrap">
+  <div class="head"><div><div class="tag">Two stages</div><h2>Light reactions charge up, the Calvin cycle builds sugar</h2><p>Step through what happens. Each highlighted arrow matches a box on your "Label it!" diagram.</p></div>
+   <label class="switch"><input type="checkbox" id="lightsOff"> Turn off the light</label></div>
+  <div class="split">
+   <div class="card" style="padding:12px">
+    <div class="mach dim" id="mach">
+     <svg viewBox="0 0 900 580" aria-hidden="true" id="machsvg"></svg>
+    </div>
+   </div>
+   <div>
+    <div class="card">
+     <div class="steps" id="stepbtns"></div>
+     <div aria-live="polite"><h3 id="stT"></h3><p id="stD" style="margin-top:8px"></p></div>
+     <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost" id="prev">Back</button><button class="btn" id="next">Next step</button></div>
+     <div class="alert" id="offmsg" hidden><b>No light:</b> the thylakoids stop making ATP and NADPH. The Calvin cycle keeps running only until it uses up what's left, then it stops too. "Light-independent" means it doesn't use light directly, not that it happens in the dark.</div>
+    </div>
+   </div>
+  </div>
+  <div class="stages">
+   <div class="stage" id="sg-ldr"><h3>1st: Light-dependent reactions</h3><div class="aka">also called photolysis · needs light</div>
+    <dl><dt>Where?</dt><dd>Thylakoids of the chloroplast</dd><dt>Goes in</dt><dd>Sunlight and water (H₂O)</dd><dt>Comes out</dt><dd>Oxygen (O₂, leaves the plant), ATP (energy), NADPH (carries hydrogen to the Calvin cycle)</dd><dt>What happened</dt><dd>Chlorophyll absorbs energy from sunlight and uses it to split water (photo = light, lysis = split). The hydrogen goes to the Calvin cycle on NADPH.</dd></dl></div>
+   <div class="stage" id="sg-calvin"><h3>2nd: Light-independent reactions</h3><div class="aka">also called the Calvin cycle · doesn't use light directly</div>
+    <dl><dt>Where?</dt><dd>Stroma of the chloroplast</dd><dt>Goes in</dt><dd>Carbon dioxide (CO₂), plus ATP and NADPH from the light reactions</dd><dt>Comes out</dt><dd>Glucose (a sugar), plus ADP and NADP⁺ that go back to be recharged</dd><dt>What happened</dt><dd>CO₂, hydrogen and energy from ATP and NADPH are used to build glucose (C₆H₁₂O₆).</dd></dl></div>
+  </div>
+  <div class="notes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20l1-5L16 4l4 4L9 19z"/><path d="M14 6l4 4"/></svg><div><b>On your handout · page 2, and worksheet 5–10</b><p>Fill in Where, What goes in, What comes out and What happened for both stages. Then complete <b>Label it!</b>: an input box above each arrow and an output box below.</p></div></div>
+ </div>
+</section>
+
+<section class="band sec" id="lab">
+ <div class="wrap">
+  <div class="head"><div><div class="tag">Grow lab</div><h2>What happens when a plant gets less of what it needs?</h2><p>Change one condition at a time and grow the plant for 14 days. Each run is saved as a trial. Count oxygen bubbles the way scientists do with pond plants.</p></div></div>
+  <div class="card" style="margin-bottom:22px"><label class="l" for="pred" style="display:block;font-weight:700;margin-bottom:6px">Step 1 · Predict before you grow <small style="display:block;font-weight:400;color:var(--muted);font-size:15px">Which condition (light, light colour, CO₂, water or temperature) will matter most for how much the plant grows? Why do you think so?</small></label><textarea id="pred" data-save style="min-height:90px"></textarea></div>
+  <div class="tag" style="margin-bottom:10px">Step 2 · Run your trials</div>
+  <div class="lab">
+   <div class="ctrl card">
+    <h3>Conditions</h3>
+    <div class="presets" id="presets" style="margin-top:10px"></div>
+    <label for="L">Light intensity <output id="Lo"></output></label><input type="range" id="L" min="0" max="100" step="5" value="100">
+    <label for="LC">Light colour</label>
+    <select id="LC"><option value="white">White (full spectrum)</option><option value="red">Red only</option><option value="blue">Blue only</option><option value="green">Green only</option></select>
+    <label for="C">Carbon dioxide <output id="Co"></output></label><input type="range" id="C" min="100" max="1200" step="20" value="420"><small>Outdoor air today is about 420 ppm.</small>
+    <label for="W">Soil water <output id="Wo"></output></label><input type="range" id="W" min="0" max="100" step="5" value="55">
+    <label for="T">Temperature <output id="To"></output></label><input type="range" id="T" min="5" max="45" step="1" value="25">
+   </div>
+   <div>
+    <div class="pot"><svg viewBox="0 0 400 440" preserveAspectRatio="xMidYMax meet" id="plant" aria-label="Plant in a pot"></svg><div class="day" id="dayL">Day 0</div></div>
+    <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button class="btn" id="grow" style="flex:1">Grow for 14 days</button><button class="btn ghost" id="clr">Clear trials</button></div>
+   </div>
+   <div>
+    <div class="card">
+     <small style="color:var(--muted);font-size:14px">O₂ bubbles per minute</small>
+     <div class="big" id="bub">0</div>
+     <div class="read" style="margin-top:12px"><div><small>Sugar made − sugar used</small><strong id="net"></strong></div><div><small>Holding it back</small><strong id="lim"></strong></div></div>
+     <div class="fac" id="fac"></div>
+     <p id="why" style="font-size:16px;margin:12px 0 0"></p>
+    </div>
+   </div>
+  </div>
+  <div class="split" style="margin-top:24px">
+   <div class="card"><h3>Plant height over 14 days</h3><div class="fig" id="chart" style="margin-top:8px"><svg></svg></div></div>
+   <div class="card"><h3>Your trials</h3><div class="scroll" style="margin-top:8px"><table id="trials"><thead><tr><th>#</th><th>Light</th><th>CO₂</th><th>Water</th><th>Temp</th><th>O₂/min</th><th>Day 14</th></tr></thead><tbody></tbody></table></div>
+    <p style="font-size:14px;color:var(--muted);margin:10px 0 0">Simulated plant: the numbers follow real trends, but they are a model, not measurements.</p></div>
+  </div>
+  <div class="form" style="margin-top:24px">
+   <div class="full"><label class="l" for="find">Step 3 · What your trials showed <small>Finish this after all your trials. Use numbers from your table. Was your prediction right? Which condition held the plant back the most?</small></label><textarea id="find" data-save></textarea></div>
+  </div>
+  <div class="notes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20l1-5L16 4l4 4L9 19z"/><path d="M14 6l4 4"/></svg><div><b>Desert trick</b><p>Cacti use <b>CAM photosynthesis</b>: they open their stomata at night, store CO₂, then close up during the hot day and run the Calvin cycle with the stored CO₂. Try a hot, dry setup and you'll see why that helps.</p></div></div>
+ </div>
+</section>
+
+<section class="band sec" id="video">
+ <div class="wrap">
+  <div class="head"><div><div class="tag">Video</div><h2>Watch the whole Amoeba Sisters video</h2><p>About 7½ minutes. Pause to add anything new to your notes. The chapter list helps if you need to rewatch a part.</p></div></div>
+  <div class="vid">
+   <div>
+    <a class="thumb" href="https://www.youtube.com/watch?v=CMiPYHNNg28" target="_blank" rel="noopener">
+     <svg viewBox="0 0 640 360" aria-hidden="true"><circle cx="150" cy="150" r="80" fill="#ffe259" stroke="#0d1f14" stroke-width="4"/><text x="150" y="145" text-anchor="middle" font-size="30" font-weight="700" fill="#0d1f14">light</text><text x="150" y="178" text-anchor="middle" font-size="30" font-weight="700" fill="#0d1f14">energy</text><path d="M250 150 L390 150" stroke="#fff" stroke-width="18"/><path d="M380 122 L430 150 L380 178Z" fill="#fff"/><polygon points="480,95 540,60 600,95 600,165 540,200 480,165" fill="#f08a24" stroke="#0d1f14" stroke-width="4"/><text x="540" y="140" text-anchor="middle" font-size="26" font-weight="700" fill="#0d1f14">glucose</text><rect x="0" y="262" width="640" height="98" fill="rgba(255,255,255,.88)"/><text x="30" y="308" font-size="40" font-weight="800" fill="#0d1f14">Photosynthesis</text><text x="30" y="342" font-size="22" fill="#0d1f14">with the Amoeba Sisters · opens on YouTube</text><circle cx="320" cy="150" r="0"/></svg>
+    </a>
+    <label class="check"><input type="checkbox" id="watched" data-save> <span><b>I watched the entire video</b>, from the intro through the cactus example at the end.</span></label>
+   </div>
+   <div class="card"><h3>Chapters</h3><ul class="chap" id="chap" style="margin-top:8px"></ul></div>
+  </div>
+ </div>
+</section>
+
+<section class="band sec" id="reflect">
+ <div class="wrap">
+  <div class="head"><div><div class="tag">Reflect and submit</div><h2>Your reflection, downloaded as a PDF</h2><p>Write in your own words. Your answers stay on this device until you download them. Submit the PDF to the Canvas assignment along with your typed worksheet answers.</p></div></div>
+  <form class="form" id="rform" novalidate>
+   <div><label class="l" for="nm">Name</label><input type="text" id="nm" autocomplete="name" data-save></div>
+   <div><label class="l" for="hr">Hour</label><input type="text" id="hr" data-save inputmode="numeric"></div>
+   <div class="full">
+    <label class="check"><input type="checkbox" id="att1" data-save> <span><b>I watched the whole Amoeba Sisters photosynthesis video.</b></span></label>
+    <label class="check"><input type="checkbox" id="att2" data-save> <span><b>I filled out my doodle notes (pages 1–2) in my own handwriting</b> as I worked through this activity.</span></label>
+   </div>
+   <div class="full"><label class="l" for="r1">In your own words, how does a plant turn sunlight into glucose? <small>Mention both stages and where each happens.</small></label><textarea id="r1" data-save></textarea><div class="cnt" data-for="r1"></div></div>
+   <div><label class="l" for="r2">What surprised you or finally clicked?</label><textarea id="r2" data-save></textarea><div class="cnt" data-for="r2"></div></div>
+   <div><label class="l" for="r3">What is still confusing? <small>"Nothing" is fine if that's true.</small></label><textarea id="r3" data-save></textarea><div class="cnt" data-for="r3"></div></div>
+   <div class="full"><span class="l" style="display:block;font-weight:700;margin-bottom:6px">Did you like doing notes this way, with the interactive?</span>
+    <div class="rate" id="rate" role="radiogroup"></div></div>
+   <div class="full"><label class="l" for="r4">Why? What would make notes like this work better for you?</label><textarea id="r4" data-save></textarea><div class="cnt" data-for="r4"></div></div>
+   <div class="full"><button class="btn" type="submit" id="pdfBtn">Download my reflection PDF</button><div class="status" id="status" aria-live="polite"></div></div>
+  </form>
+ </div>
+</section>
+<footer>#7 Photosynthesis · Biology</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const store={get(k){try{return JSON.parse(localStorage.getItem('ps7_'+k))}catch(e){return null}},set(k,v){try{localStorage.setItem('ps7_'+k,JSON.stringify(v))}catch(e){}}};
+const done=Object.assign({big:false,chloro:false,equation:false,stages:false,lab:false,video:false,reflect:false},store.get('done')||{});
+const ST=[['big','Big picture'],['chloro','Chloroplast'],['equation','Equation'],['stages','Two stages'],['lab','Grow lab'],['video','Video'],['reflect','Reflect']];
+function renderNav(){$('#navrow').innerHTML=ST.map(([id,n])=>`<a href="#${id}" class="${done[id]?'done':''}"><i></i>${n}</a>`).join('')}
+function mark(id){if(!done[id]){done[id]=true;store.set('done',done);renderNav()}}
+renderNav();
+
+/* station 1 */
+const H={light:['Light energy','#ffc21a','The sun is the ultimate source of energy for most living things. Plants catch its light with pigments. The main one, <b>chlorophyll</b>, absorbs red and blue light well but reflects green, which is why most leaves look green. Other pigments catch other colours.'],
+co2:['Carbon dioxide (CO₂)','#d4550a','CO₂ from the air enters through tiny pores called <b>stomata</b>, usually on the underside of leaves. Plants can open and close them. The carbon atoms in CO₂ become the backbone of glucose.'],
+water:['Water (H₂O)','#1f5fd1','Roots take in water from the soil and it travels up the stem to the leaves. In the chloroplast, light energy will split it apart.'],
+o2:['Oxygen (O₂)','#0b8fae','Oxygen is released when water is split. It leaves through the stomata. For the plant it is a waste product; for us it is the oxygen we breathe.'],
+glu:['Glucose (C₆H₁₂O₆)','#d23a63','The sugar the plant makes. The energy from sunlight is now stored as <b>chemical energy</b> in glucose\'s bonds. The plant, and animals that eat it, break glucose down in cellular respiration to make ATP.'],
+leaf:['Inside the leaf','#2fa53a','Photosynthesis happens in <b>chloroplasts</b>, organelles packed into leaf cells. Chloroplasts contain chlorophyll. Organisms that do photosynthesis: <b>plants</b>, some <b>protists</b> (algae) and some <b>bacteria</b> (cyanobacteria). They are <b>autotrophs</b>, which make their own food. Because they use light, they are called photoautotrophs.']};
+const seen1=new Set(store.get('seen1')||[]);
+function showH(k){const [t,c,d]=H[k];$('#info').innerHTML=`<h3><span class="k" style="--c:${c}"></span>${t}</h3><p>${d}</p><p style="color:var(--muted);font-size:15px;margin:0">${seen1.size}/6 explored${seen1.size<6?' · tap another label on the picture':' · nice, all explored'}</p>`;
+ $$('#scene .hot').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.h===k);b.classList.toggle('seen',seen1.has(b.dataset.h))})}
+$$('#scene .hot').forEach(b=>b.onclick=()=>{seen1.add(b.dataset.h);store.set('seen1',[...seen1]);if(seen1.size===6)mark('big');showH(b.dataset.h)});
+$('#rays').innerHTML=Array.from({length:12},(_,i)=>{const a=i*Math.PI/6;return `<path d="M${130+Math.cos(a)*72} ${105+Math.sin(a)*72} L${130+Math.cos(a)*98} ${105+Math.sin(a)*98}" stroke="#ffc21a" stroke-width="8" stroke-linecap="round"/>`}).join('');
+seen1.add('light');showH('light');
+
+/* station 2 */
+const g=[[190,7],[400,11],[610,8]];
+$('#grana').innerHTML=g.map(([cx,n],gi)=>`<g class="g${gi}">`+Array.from({length:n},(_,i)=>{const y=215-(n*24)/2+i*24;const cls=(gi===1&&i===0)?'part thy1':'part';return `<rect class="${cls}" x="${cx-80}" y="${y}" width="160" height="19" rx="9.5" fill="#3cbf4a" stroke="#0d1f14" stroke-width="3"/>`}).join('')+`</g>`).join('');
+const C={thylakoid:['Thylakoid','A coin-shaped membrane sac. Its membrane holds <b>chlorophyll</b>. The <b>light-dependent reactions</b> (photolysis) happen here.'],
+granum:['Granum (plural: grana)','A <b>stack of thylakoids</b>, like a stack of coins. Stacking packs in lots of chlorophyll to catch as much light as possible. More than one stack = grana.'],
+stroma:['Stroma','The <b>fluid that surrounds the thylakoids</b> inside the chloroplast. The <b>light-independent reactions</b> (Calvin cycle) happen here.'],
+membrane:['Double membrane','The chloroplast has an outer and an inner membrane that control what moves in and out, like CO₂ coming in and glucose and O₂ leaving.']};
+const seen2=new Set(store.get('seen2')||[]);
+function showC(k){$('#chl').dataset.on=k;$('#cinfo').innerHTML=`<h3>${C[k][0]}</h3><p style="margin-top:6px">${C[k][1]}</p><p style="color:var(--muted);font-size:15px;margin:0">${seen2.size}/4 explored</p>`;
+ $$('#chl .hot').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.c===k);b.classList.toggle('seen',seen2.has(b.dataset.c))})}
+$$('#chl .hot').forEach(b=>b.onclick=()=>{seen2.add(b.dataset.c);store.set('seen2',[...seen2]);if(seen2.size===4)mark('chloro');showC(b.dataset.c)});
+seen2.add('thylakoid');showC('thylakoid');
+
+/* station 3 */
+const E=[['Sunlight','light energy','reactant · energy, not matter','#c48a00'],['6CO₂','carbon dioxide','reactant','var(--co2)'],['6H₂O','water','reactant','var(--water)'],['C₆H₁₂O₆','glucose','product · a sugar','var(--glu)'],['6O₂','oxygen','product','var(--o2)']];
+const flipped=new Set(store.get('flip')||[]);
+$('#eq').innerHTML=E.map((e,i)=>(i===3?'<span class="op">→</span>':i?'<span class="op">+</span>':'')+`<button class="tile${flipped.has(i)?' flip':''}" style="--c:${e[3]}" data-i="${i}"><span class="f">${e[0]}</span><span class="w">${e[1]}<small>${e[2]}</small></span></button>`).join('');
+$$('.tile').forEach(t=>t.onclick=()=>{const i=+t.dataset.i;t.classList.toggle('flip');flipped.add(i);store.set('flip',[...flipped]);if(flipped.size===5)mark('equation')});
+
+/* station 4 */
+const box=(k,x,y,w,t,c)=>`<g class="el ${k}" data-k="${k}"><rect x="${x}" y="${y}" width="${w}" height="64" rx="10" fill="${c}" stroke="#0d1f14" stroke-width="3"/><text x="${x+w/2}" y="${y+43}" text-anchor="middle" font-size="30" font-weight="700" fill="#fff">${t}</text></g>`;
+const arr=(k,d,c,cls='')=>`<g class="el ${k} ${cls}" data-k="${k}"><path class="flow" d="${d}" stroke="${c}" stroke-width="12" fill="none" stroke-linecap="round" marker-end="url(#ah-${k})"/><defs><marker id="ah-${k}" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="3.2" markerHeight="3.2" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="${c}"/></marker></defs></g>`;
+$('#machsvg').innerHTML=`<ellipse cx="450" cy="300" rx="430" ry="175" fill="#fff6cc" stroke="#0d1f14" stroke-width="4"/><ellipse cx="450" cy="300" rx="405" ry="152" fill="#ffd54f" stroke="#0d1f14" stroke-width="3"/>
+${Array.from({length:9},(_,i)=>`<rect x="95" y="${195+i*24}" width="120" height="16" rx="8" fill="#3cbf4a" stroke="#0d1f14" stroke-width="2" opacity=".55"/>`).join('')}
+${arr('sunA','M105 92 L150 160 L130 168 L190 215','#e0a800','sunq')}${arr('waterA','M290 90 L290 185','#1f5fd1')}${arr('co2A','M620 90 L620 185','#d4550a')}
+${arr('atpA','M360 230 Q450 170 540 230','#6b34c9')}${arr('adpA','M540 372 Q450 430 360 372','#6b34c9')}
+${arr('o2A','M290 408 L290 488','#0b8fae')}${arr('gluA','M620 408 L620 488','#d23a63')}
+<g class="el ldr ldrc" data-k="ldr"><circle cx="280" cy="300" r="105" fill="#fff" stroke="#0d1f14" stroke-width="4"/><text x="280" y="282" text-anchor="middle" font-size="30" font-weight="800" fill="#0d1f14">Light-</text><text x="280" y="314" text-anchor="middle" font-size="30" font-weight="800" fill="#0d1f14">dependent</text><text x="280" y="346" text-anchor="middle" font-size="22" fill="#46594c">thylakoids</text></g>
+<g class="el calvin" data-k="calvin"><circle cx="620" cy="300" r="105" fill="#fff" stroke="#0d1f14" stroke-width="4"/><text x="620" y="282" text-anchor="middle" font-size="30" font-weight="800" fill="#0d1f14">Light-</text><text x="620" y="314" text-anchor="middle" font-size="30" font-weight="800" fill="#0d1f14">independent</text><text x="620" y="346" text-anchor="middle" font-size="22" fill="#46594c">stroma</text></g>
+<g class="el atp" data-k="atp"><rect x="385" y="150" width="130" height="44" rx="22" fill="#6b34c9"/><text x="450" y="180" text-anchor="middle" font-size="22" font-weight="700" fill="#fff">ATP, NADPH</text></g>
+<g class="el adp" data-k="adp"><rect x="380" y="410" width="140" height="44" rx="22" fill="#6b34c9"/><text x="450" y="440" text-anchor="middle" font-size="22" font-weight="700" fill="#fff">ADP, NADP⁺</text></g>
+${box('sun sunq',10,20,170,'Sunlight','#c48a00')}${box('water',205,20,170,'Water','#1f5fd1')}${box('co2',535,20,170,'CO₂','#d4550a')}
+${box('o2',205,500,170,'Oxygen','#0b8fae')}${box('glu',535,500,170,'Glucose','#d23a63')}`;
+const S=[['Light hits the thylakoids',['sun','sunA','ldr'],'ldr','Chlorophyll in the thylakoid membranes absorbs light energy. Its electrons get "excited," a bit like charging a battery.'],
+['Water is split (photolysis)',['water','waterA','ldr'],'ldr','The captured energy splits water molecules into hydrogen ions (H⁺), electrons and oxygen. Photo = light, lysis = split.'],
+['Oxygen leaves the plant',['o2A','o2','ldr'],'ldr','Oxygen atoms pair up as O₂ and exit through the stomata. A waste product for the plant, and the air you breathe.'],
+['ATP and NADPH carry energy over',['atp','atpA'],'ldr','The light reactions make ATP (an energy currency) and NADPH (which carries hydrogen and high-energy electrons). Both move into the stroma.'],
+['CO₂ enters the Calvin cycle',['co2','co2A','calvin'],'calvin','Carbon dioxide comes in through the stomata. An enzyme called RuBisCO "fixes" it, attaching it to a 5-carbon molecule. ATP supplies energy and NADPH supplies hydrogen.'],
+['Glucose is built',['calvin','gluA','glu'],'calvin','The cycle makes a 3-carbon sugar called G3P. Two G3P join into one glucose, C₆H₁₂O₆. That takes six turns of the cycle, fixing six CO₂.'],
+['ADP and NADP⁺ go back',['adp','adpA','ldr'],'calvin','The used carriers return to the thylakoids, where light energy recharges them into ATP and NADPH. Each stage needs the other.']];
+let cur=0;const seen4=new Set(store.get('seen4')||[]);
+$('#stepbtns').innerHTML=S.map((s,i)=>`<button data-i="${i}" aria-label="Step ${i+1}: ${s[0]}">${i+1}</button>`).join('');
+function step(i){cur=Math.max(0,Math.min(S.length-1,i));const s=S[cur];seen4.add(cur);store.set('seen4',[...seen4]);if(seen4.size===S.length)mark('stages');
+ $$('#machsvg .el').forEach(el=>el.classList.toggle('on',s[1].includes(el.dataset.k)));
+ $('#stT').textContent=`${cur+1}. ${s[0]}`;$('#stD').textContent=s[3];
+ $$('#stepbtns button').forEach((b,j)=>{b.classList.toggle('cur',j===cur);b.classList.toggle('seen',seen4.has(j))});
+ $('#sg-ldr').classList.toggle('cur',s[2]==='ldr');$('#sg-calvin').classList.toggle('cur',s[2]==='calvin');
+ $('#prev').disabled=cur===0;$('#next').textContent=cur===S.length-1?'Start over':'Next step'}
+$('#stepbtns').onclick=e=>{const b=e.target.closest('button');if(b)step(+b.dataset.i)};
+$('#next').onclick=()=>step(cur===S.length-1?0:cur+1);$('#prev').onclick=()=>step(cur-1);
+$('#lightsOff').onchange=e=>{$('#mach').classList.toggle('off',e.target.checked);$('#offmsg').hidden=!e.target.checked};
+step(0);
+
+/* station 5: model */
+const CF={white:1,red:.9,blue:.85,green:.3};
+function model(p){const fL=Math.min(1,p.L/(p.L+40)*1.4)*CF[p.LC];const fC=Math.min(1,p.C/(p.C+300)*1.3);
+ const fW=p.W<30?p.W/30:p.W>80?1-(p.W-80)/40:1;const fT=Math.exp(-(((p.T-25)/10)**2));
+ const f={Light:fL,'CO₂':fC,Water:fW,Temperature:fT};const lim=Object.keys(f).reduce((a,b)=>f[b]<f[a]?b:a);
+ const gross=100*Math.min(fL,fC,fW)*fT;const resp=8+.4*(p.T-5);return {f,lim,gross,net:gross-resp,bub:Math.round(gross*.6)}}
+function grow(p){const m=model(p);let h=6,hs=[h];for(let d=1;d<=14;d++){h+=m.net>0?m.net*.045:0;hs.push(+h.toFixed(1))}return {m,hs}}
+const P=()=>({L:+$('#L').value,LC:$('#LC').value,C:+$('#C').value,W:+$('#W').value,T:+$('#T').value});
+const PRE=[['Sunny day',{L:100,LC:'white',C:420,W:55,T:25}],['Shady forest floor',{L:15,LC:'white',C:420,W:60,T:20}],['Drought',{L:100,LC:'white',C:420,W:10,T:34}],['Greenhouse + CO₂',{L:100,LC:'white',C:1000,W:55,T:25}],['Green light only',{L:100,LC:'green',C:420,W:55,T:25}],['Dark closet',{L:0,LC:'white',C:420,W:55,T:22}]];
+$('#presets').innerHTML=PRE.map((p,i)=>`<button data-i="${i}">${p[0]}</button>`).join('');
+$('#presets').onclick=e=>{const b=e.target.closest('button');if(!b)return;const v=PRE[+b.dataset.i][1];for(const k in v)$('#'+k).value=v[k];update()};
+let trials=store.get('trials')||[];let hNow=6,health=1,day=0,anim=0;
+function whyText(m,p){if(p.L===0)return 'No light means no light reactions, so no ATP or NADPH and no sugar. The plant is burning stored sugar to stay alive.';
+ const t={Light:p.LC==='green'&&p.L>20?'Chlorophyll reflects most green light, so very little of it gets absorbed.':'Not enough light energy reaches the chlorophyll, so the light reactions run slowly.',
+ 'CO₂':'The Calvin cycle is short on carbon to build glucose with.',
+ Water:p.W<30?'The soil is dry, so the plant closes its stomata to save water. That also shuts out CO₂.':'Waterlogged roots can\'t get enough oxygen, so the whole plant slows down.',
+ Temperature:p.T>25?'It is too hot: enzymes like RuBisCO work poorly, and the plant uses more sugar in respiration.':'It is cold, so enzymes like RuBisCO work slowly.'};
+ return m.f[m.lim]>.95?'Conditions are close to ideal for this plant.':t[m.lim]}
+function update(){const p=P();$('#Lo').textContent=p.L+'% of full sun';$('#Co').textContent=p.C+' ppm';$('#Wo').textContent=p.W<30?p.W+'% · dry':p.W>80?p.W+'% · soggy':p.W+'% · moist';$('#To').textContent=p.T+' °C';
+ const m=model(p);$('#bub').textContent=m.bub;$('#net').textContent=(m.net>=0?'+':'')+Math.round(m.net)+' /hr';$('#net').style.color=m.net<0?'var(--co2)':'';$('#lim').textContent=m.f[m.lim]>.95?'Nothing much':m.lim;
+ $('#fac').innerHTML=Object.entries(m.f).map(([k,v])=>`<div class="fr ${k===m.lim&&v<.95?'lim':''}"><b>${k}</b><div class="bar"><span style="width:${Math.round(v*100)}%"></span></div><em>${Math.round(v*100)}%</em></div>`).join('');
+ $('#why').textContent=whyText(m,p);if(!anim){health=Math.max(0,Math.min(1,(m.net+14)/50));drawPlant(p,m)}}
+function drawPlant(p,m){const s=$('#plant');const hp=Math.min(300,hNow*4.6);const top=340-hp;const hue=48+72*health,lit=36+8*(1-health);
+ const glow={white:'255,236,150',red:'255,90,80',blue:'90,140,255',green:'90,230,110'}[p.LC];let leaves='';
+ for(let y=330,i=0;y>top+18;y-=30,i++){const sd=i%2?1:-1,sz=Math.min(1,.5+(330-y)/120*.25+.4);leaves+=`<ellipse cx="${200+sd*30*sz}" cy="${y}" rx="${34*sz}" ry="${12*sz}" transform="rotate(${sd*-25*(1-.4*(1-health))} ${200+sd*30*sz} ${y})" fill="hsl(${hue} 62% ${lit}%)" stroke="hsl(${hue} 60% 24%)" stroke-width="2"/>`}
+ const n=Math.min(8,Math.round(m.bub/8));let b='';for(let i=0;i<n;i++)b+=`<circle class="bub" cx="${180+(i*37%50)}" cy="${top+30+(i*23%60)}" r="${3+i%3}" fill="none" stroke="#0b8fae" stroke-width="2" style="--d:${(2.6-m.bub/50).toFixed(2)}s;--dl:${(i*.33).toFixed(2)}s"/>`;
+ const soil=p.W<30?'#b98b5a':p.W>80?'#3e2614':'#6b4426';
+ s.innerHTML=`<defs><radialGradient id="lg" cx=".5" cy="0" r=".9"><stop offset="0" stop-color="rgb(${glow})" stop-opacity="${(p.L/100*.85).toFixed(2)}"/><stop offset="1" stop-color="rgb(${glow})" stop-opacity="0"/></radialGradient></defs><rect width="400" height="440" fill="url(#lg)"/>${p.L===0?'<rect width="400" height="440" fill="#0a1220" opacity=".7"/>':''}
+ <path d="M200 342 C${196} ${(342+top)/2} 206 ${(342+top)/2} 200 ${top}" stroke="hsl(${hue} 55% 28%)" stroke-width="7" fill="none" stroke-linecap="round"/>${leaves}<circle cx="200" cy="${top}" r="7" fill="hsl(${hue} 62% ${lit+6}%)"/>${b}
+ <path d="M110 340 L290 340 L272 430 L128 430Z" fill="#c4643a" stroke="#0d1f14" stroke-width="3"/><rect x="102" y="330" width="196" height="22" rx="5" fill="#d9774a" stroke="#0d1f14" stroke-width="3"/><ellipse cx="200" cy="333" rx="88" ry="6" fill="${soil}"/>`}
+function runGrow(){if(anim)return;const p=P();const {m,hs}=grow(p);day=0;const btn=$('#grow');btn.disabled=true;const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;const tgt=Math.max(0,Math.min(1,(m.net+14)/50));
+ const tick=()=>{day++;hNow=hs[day];health=health+(tgt-health)*.3;$('#dayL').textContent='Day '+day;drawPlant(p,m);if(day<14)anim=setTimeout(tick,reduce?0:160);else finish()};
+ const finish=()=>{anim=0;btn.disabled=false;health=tgt;drawPlant(p,m);trials.push({...p,bub:m.bub,h:hs[14],hs});if(trials.length>10)trials.shift();store.set('trials',trials);renderTrials();if(trials.length>=2)mark('lab')};
+ hNow=6;anim=setTimeout(tick,50)}
+$('#grow').onclick=runGrow;$('#clr').onclick=()=>{trials=[];store.set('trials',trials);renderTrials();hNow=6;$('#dayL').textContent='Day 0';update()};
+const cn={white:'',red:' red',blue:' blue',green:' green'};
+function renderTrials(){$('#trials tbody').innerHTML=trials.length?trials.map((t,i)=>`<tr${i===trials.length-1?' style="font-weight:700"':''}><td>${i+1}</td><td>${t.L}%${cn[t.LC]}</td><td>${t.C}</td><td>${t.W}%</td><td>${t.T}°</td><td>${t.bub}</td><td>${t.h} cm</td></tr>`).join(''):'<tr><td colspan="7" style="color:var(--muted)">No trials yet. Press "Grow for 14 days".</td></tr>';drawChart()}
+const ch=$('#chart'),chs=ch.querySelector('svg');
+function drawChart(){const W=ch.clientWidth,Hh=ch.clientHeight;if(!W)return;const ml=40,mr=46,mt=12,mb=28,pw=W-ml-mr,ph=Hh-mt-mb;
+ const ymax=Math.max(30,Math.ceil(Math.max(0,...trials.map(t=>t.h))/10)*10);const x=d=>ml+d/14*pw,y=v=>mt+ph-v/ymax*ph;let o='';
+ for(let v=0;v<=ymax;v+=ymax/ (ymax>40?5:3)){o+=`<line x1="${ml}" x2="${W-mr}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${ml-6}" y="${y(v)+4}" text-anchor="end">${Math.round(v)}</text>`}
+ [0,7,14].forEach(d=>o+=`<text x="${x(d)}" y="${Hh-8}" text-anchor="middle">day ${d}</text>`);
+ trials.forEach((t,i)=>{const last=i===trials.length-1;o+=`<polyline points="${t.hs.map((v,d)=>x(d)+','+y(v)).join(' ')}" fill="none" stroke="${last?'var(--leaf)':'var(--muted)'}" stroke-width="${last?4:1.6}" opacity="${last?1:.55}"/><text x="${x(14)+6}" y="${y(t.h)+4}" style="fill:${last?'var(--leaf)':'var(--muted)'};font-weight:${last?700:400}">#${i+1}</text>`});
+ if(!trials.length)o+=`<text x="${ml+pw/2}" y="${mt+ph/2}" text-anchor="middle">Your growth curves appear here</text>`;
+ chs.innerHTML=o}
+const ro=new ResizeObserver(drawChart);ro.observe(ch);
+['L','LC','C','W','T'].forEach(k=>$('#'+k).addEventListener('input',()=>{if(!anim){hNow=6;$('#dayL').textContent='Day 0'}update()}));
+renderTrials();update();
+
+/* station 6 */
+const CH=[[0,'Intro'],[36,'Why photosynthesis matters'],[83,'Photosynthesis vs. cellular respiration equations'],[140,'Chlorophyll and other pigments'],[213,'Light-dependent reactions'],[276,'Light-independent reactions (Calvin cycle)'],[347,'Big picture overview'],[407,'Adaptations: the cactus and CAM']];
+$('#chap').innerHTML=CH.map(([s,n])=>`<li><a href="https://www.youtube.com/watch?v=CMiPYHNNg28&t=${s}s" target="_blank" rel="noopener"><span>${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}</span>${n}</a></li>`).join('');
+
+/* saved fields */
+$$('[data-save]').forEach(el=>{const v=store.get('f_'+el.id);if(v!==null){if(el.type==='checkbox')el.checked=v;else el.value=v}
+ el.addEventListener(el.type==='checkbox'?'change':'input',()=>{store.set('f_'+el.id,el.type==='checkbox'?el.checked:el.value);sync(el);counts()})});
+function sync(el){if(el.id==='watched'){$('#att1').checked=el.checked;store.set('f_att1',el.checked)}if(el.id==='att1'){$('#watched').checked=el.checked;store.set('f_watched',el.checked)}if($('#watched').checked)mark('video')}
+if($('#watched').checked)mark('video');
+const RT=['Loved it','Liked it','It was OK','Prefer the slideshow'];
+$('#rate').innerHTML=RT.map((r,i)=>`<label><input type="radio" name="rt" value="${r}"${store.get('rt')===r?' checked':''}> ${r}</label>`).join('');
+$('#rate').onchange=e=>store.set('rt',e.target.value);
+const MIN={r1:120,r2:40,r3:5,r4:40};
+function words(s){return s.trim().split(/\s+/).filter(Boolean).length}
+function counts(){$$('.cnt').forEach(c=>{const t=$('#'+c.dataset.for).value;c.textContent=t.trim().length<MIN[c.dataset.for]?`${words(t)} words · write a bit more`:`${words(t)} words ✓`})}
+counts();
+
+/* PDF */
+let dl=null;try{window.claude?.use?.('downloads')?.then(x=>{dl=x}).catch(()=>{})}catch(e){}
+const plain=s=>String(s).replace(/[₀-₉]/g,c=>'0123456789'[c.charCodeAt(0)-8320]).replace(/⁺/g,'+').replace(/[^\x09\x0A\x0D\x20-\x7E°·–—’‘“”]/g,'');
+$('#rform').addEventListener('submit',async e=>{e.preventDefault();const st=$('#status');st.className='status';$$('.miss').forEach(x=>x.classList.remove('miss'));
+ const miss=[];const need=(id,ok,label)=>{if(!ok){miss.push(label);($('#'+id).closest('.check')||$('#'+id)).classList.add('miss')}};
+ need('nm',$('#nm').value.trim(),'name');need('hr',$('#hr').value.trim(),'hour');need('att1',$('#att1').checked,'video statement');need('att2',$('#att2').checked,'notes statement');
+ ['r1','r2','r3','r4'].forEach((k,i)=>need(k,$('#'+k).value.trim().length>=MIN[k],'reflection '+(i+1)));
+ const rt=($('input[name=rt]:checked')||{}).value;if(!rt){miss.push('notes rating');$('#rate').classList.add('miss')}
+ if(miss.length){st.classList.add('err');st.textContent='Almost there. Still needed: '+miss.join(', ')+'.';return}
+ if(!window.jspdf){st.classList.add('err');st.textContent='The PDF tool did not load. Check your internet connection and reload the page (your answers are kept).';return}
+ const {jsPDF}=window.jspdf;const d=new jsPDF({unit:'pt',format:'letter'});const M=54,PW=612-2*M;let y=60;
+ const nl=h=>{if(y+h>740){d.addPage();y=60}};
+ const para=(t,sz=11,st='normal')=>{d.setFont('helvetica',st);d.setFontSize(sz);const ls=d.splitTextToSize(plain(t),PW);ls.forEach(l=>{nl(sz*1.4);d.text(l,M,y);y+=sz*1.4})};
+ const hdr=t=>{y+=10;nl(30);d.setFillColor(11,125,56);d.rect(M,y-13,PW,20,'F');d.setTextColor(255);d.setFont('helvetica','bold');d.setFontSize(12);d.text(plain(t),M+8,y+1);d.setTextColor(20);y+=22};
+ d.setTextColor(20);d.setFont('helvetica','bold');d.setFontSize(20);d.text('#7 Photosynthesis: Exploration Reflection',M,y);y+=24;
+ const now=new Date();para(`Name: ${$('#nm').value.trim()}     Hour: ${$('#hr').value.trim()}     Date: ${now.toLocaleDateString()} ${now.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})}`,11);
+ hdr('Statements');para('[X] I watched the whole Amoeba Sisters photosynthesis video.');para('[X] I filled out my doodle notes (pages 1-2) in my own handwriting as I worked through this activity.');
+ hdr('Stations explored');para(ST.map(([id,n])=>`${done[id]||id==='reflect'?'[X]':'[  ]'} ${n}`).join('    '),10);
+ hdr('Grow lab');
+ if(trials.length){d.setFont('helvetica','bold');d.setFontSize(10);const cols=[['#',0],['Light',24],['CO2 (ppm)',120],['Water',190],['Temp',240],['O2 bubbles/min',290],['Height day 14',390]];nl(16);cols.forEach(([t,x])=>d.text(t,M+x,y));y+=14;d.setFont('helvetica','normal');
+  trials.forEach((t,i)=>{nl(14);[String(i+1),`${t.L}%${cn[t.LC]}`,String(t.C),t.W+'%',t.T+' C',String(t.bub),t.h+' cm'].forEach((v,j)=>d.text(v,M+cols[j][1],y));y+=14});y+=4}
+ else para('No trials were run.',10,'italic');
+ para('Prediction:',11,'bold');para($('#pred').value.trim()||'(left blank)');para('What my trials showed:',11,'bold');para($('#find').value.trim()||'(left blank)');
+ hdr('Reflection');
+ [['How does a plant turn sunlight into glucose?','r1'],['What surprised me or finally clicked:','r2'],['What is still confusing:','r3']].forEach(([q,k])=>{para(q,11,'bold');para($('#'+k).value.trim());y+=4});
+ para('Did I like doing notes this way? '+rt,11,'bold');para($('#r4').value.trim());
+ const pages=d.getNumberOfPages();for(let i=1;i<=pages;i++){d.setPage(i);d.setFontSize(9);d.setTextColor(120);d.text(`${plain($('#nm').value.trim())} · #7 Photosynthesis · page ${i} of ${pages}`,M,770)}
+ const fn='Photosynthesis Reflection '+plain($('#nm').value.trim()).replace(/[^A-Za-z0-9 _-]/g,'').trim()+'.pdf';
+ if(dl){try{await dl.save({filename:fn,data:d.output('blob')});st.classList.add('ok');st.textContent='Saved. Upload "'+fn+'" to the Canvas assignment.';mark('reflect');return}
+  catch(err){if(err&&err.code==='declined'){st.textContent='Download cancelled. Press the button again when you\'re ready.';return}}}
+ try{d.save(fn);st.classList.add('ok');st.textContent='Your PDF "'+fn+'" should be in your Downloads folder. Upload it to the Canvas assignment. No file? Open this activity in its own browser tab and try again.';mark('reflect')}
+ catch(err){st.classList.add('err');st.textContent='This view blocked the download. Open the activity in its own browser tab and try again; your answers are kept.'}});
+}
+</script>
